@@ -1,632 +1,661 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Margin Reports Scanner — Tepia</title>
+<title>Tepia · Margin Reports Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-  :root {
-    --ink: #16241f;
-    --ink-soft: #4a5a53;
-    --paper: #f6f4ee;
-    --paper-raised: #ffffff;
-    --line: #dcd9cc;
-    --green: #1e7a4c;
-    --green-bg: #e7f4ec;
-    --red: #b3402a;
-    --red-bg: #fbeae5;
-    --amber: #9a6b16;
-    --amber-bg: #faf1de;
-    --accent: #2b5d52;
-    --mono: "IBM Plex Mono", "SF Mono", Consolas, monospace;
+  :root{
+    --navy:#282451;
+    --navy-2:#3A3570;
+    --navy-3:#4C4690;
+    --yellow:#ECC150;
+    --sky:#63D1EA;
+    --orange:#ED894E;
+    --pink:#F383BE;
+    --green:#80C97A;
+    --purple:#8F85DE;
+    --bg:#EFEDF8;
+    --bg-deep:#E6E3F4;
+    --panel:#FFFFFF;
+    --border:#DDD9EE;
+    --text:#282451;
+    --muted:#6F6B94;
+    --display:'Bricolage Grotesque','Inter',sans-serif;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+    --shadow:0 2px 6px rgba(40,36,81,.06), 0 12px 32px rgba(40,36,81,.07);
+    --red:#E5484D;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;padding-bottom:90px;}
+  a{color:var(--navy);font-weight:600;text-decoration-color:var(--sky);text-decoration-thickness:2px;text-underline-offset:2px;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px;}
 
-  header.top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 24px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 28px;
+  /* ================= HERO ================= */
+  .hero{
+    background:radial-gradient(1200px 600px at 85% -10%, #3A3570 0%, transparent 55%),
+               radial-gradient(900px 500px at -10% 110%, #322D63 0%, transparent 55%),
+               var(--navy);
+    position:relative;overflow:hidden;border-radius:0 0 36px 36px;
   }
-  .brand-eyebrow {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 0 0 6px;
-  }
-  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
-  .sub { color: var(--ink-soft); font-size: 14px; margin: 0; max-width: 520px; }
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.30;pointer-events:none;z-index:1;}
+  .accent-shape{position:absolute;pointer-events:none;z-index:1;}
+  .hero-inner{max-width:900px;margin:0 auto;padding:40px 24px 46px;position:relative;z-index:3;}
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .logo-pillbox{display:inline-flex;align-items:center;background:#fff;border-radius:16px;padding:8px 14px;margin-bottom:28px;box-shadow:0 4px 16px rgba(0,0,0,.18);}
+  .logo-pillbox img{height:34px;display:block;}
 
-  .auth-box { text-align: right; min-width: 220px; }
-  #signin-btn { display: inline-block; }
-  .account-chip {
-    display: flex; align-items: center; gap: 10px; justify-content: flex-end;
-    font-size: 13px; color: var(--ink-soft); margin-bottom: 10px;
+  .conn-chip{
+    font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#DCD9F5;
+    display:inline-flex;align-items:center;gap:7px;text-transform:uppercase;
+    padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);
   }
-  .account-chip img { width: 26px; height: 26px; border-radius: 50%; }
-  .btn {
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    border-radius: 7px;
-    border: 1px solid var(--accent);
-    background: var(--accent);
-    color: #fff;
-    padding: 9px 16px;
-    cursor: pointer;
-    transition: transform 0.08s ease, opacity 0.15s ease;
-  }
-  .btn:hover:not(:disabled) { opacity: 0.92; }
-  .btn:active:not(:disabled) { transform: translateY(1px); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn.ghost { background: transparent; color: var(--accent); }
-  .last-run { font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; font-family: var(--mono); }
+  .conn-chip .live{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(128,201,122,.28);animation:breathe 2.2s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{opacity:1;}50%{opacity:.4;}}
 
-  .summary-bar {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    margin-bottom: 28px;
-  }
-  .summary-cell {
-    background: var(--paper-raised);
-    padding: 16px 18px;
-  }
-  .summary-cell .num { font-size: 26px; font-weight: 700; line-height: 1; }
-  .summary-cell .lbl { font-size: 11.5px; color: var(--ink-soft); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .summary-cell.errors .num { color: var(--red); }
-  .summary-cell.clean .num { color: var(--green); }
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--sky);margin:0 0 12px;}
+  h1{font-family:var(--display);font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-0.02em;line-height:1.12;margin:0 0 14px;color:#fff;}
+  h1 .hl{color:var(--yellow);}
+  .sub{color:#C9C6E4;font-size:16px;max-width:600px;margin:0 0 26px;}
 
-  .reports { display: flex; flex-direction: column; gap: 12px; }
-
-  .report-card {
-    background: var(--paper-raised);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
+  .hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  button.pillbtn{
+    font-family:var(--display);font-weight:700;font-size:14.5px;
+    border:none;border-radius:999px;padding:13px 26px;cursor:pointer;
+    transition:transform .12s, filter .12s, background .12s;
+    display:inline-flex;align-items:center;gap:9px;
   }
-  .report-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px 18px;
-    cursor: pointer;
-  }
-  .status-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #cfcabb; flex-shrink: 0;
-  }
-  .status-dot.ok { background: var(--green); }
-  .status-dot.err { background: var(--red); }
-  .status-dot.pending { background: #cfcabb; }
-  .status-dot.loading { background: var(--amber); animation: pulse 1s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .pillbtn.gold{background:var(--yellow);color:var(--navy);}
+  .pillbtn.gold:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05);}
+  .pillbtn.gold:disabled{background:#786F9E;color:#D9D6EE;cursor:not-allowed;transform:none;}
+  .pillbtn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);}
+  .pillbtn.ghost:hover{background:rgba(255,255,255,.16);}
+  .spin{width:14px;height:14px;border:2.2px solid rgba(40,36,81,.25);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .last-run{font-family:var(--mono);font-size:11.5px;color:#B7B2E0;}
 
-  .report-title { flex: 1; min-width: 0; }
-  .report-title .name { font-weight: 600; font-size: 15px; }
-  .report-title .file-tag { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+  /* ================= STAT CARDS (part-map style) ================= */
+  .stat-map{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:-30px auto 0;max-width:900px;padding:0 24px;position:relative;z-index:3;}
+  .stat-card{background:var(--panel);border-radius:16px;padding:16px 14px;text-align:center;box-shadow:var(--shadow);border-top:4px solid var(--sky);}
+  .stat-card .v{font-family:var(--display);font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1;}
+  .stat-card .k{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:7px;display:block;}
+  .stat-card.ok .v{color:var(--green);}
+  .stat-card.err .v{color:var(--pink);}
+  @media(max-width:700px){.stat-map{grid-template-columns:repeat(2,1fr);}}
 
-  .status-pill {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 999px;
-    white-space: nowrap;
+  /* ================= SECTIONS ================= */
+  section.block{margin:36px auto;max-width:900px;padding:0 24px;}
+  .sec-label{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+  .sec-label h2{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600;}
+  .sec-label .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+  .card{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;position:relative;transition:box-shadow .2s ease;}
+  .accent-bar{position:absolute;top:0;left:0;right:0;height:6px;background:var(--sky);transition:background .25s ease;}
+  .card.ok .accent-bar{background:var(--green);}
+  .card.err .accent-bar{background:linear-gradient(90deg,var(--pink),var(--orange));}
+  .card.scanning .accent-bar{background:var(--yellow);}
+
+  .card-head{display:flex;align-items:center;gap:16px;padding:22px 26px 20px;cursor:pointer;user-select:none;}
+  @media(max-width:640px){.card-head{padding:20px 20px 18px;}}
+
+  .badge-shape{
+    width:36px;height:36px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--sky);color:#fff;transition:background .25s ease;
   }
-  .status-pill.ok { background: var(--green-bg); color: var(--green); }
-  .status-pill.err { background: var(--red-bg); color: var(--red); }
-  .status-pill.pending { background: #efede4; color: var(--ink-soft); }
-  .status-pill.loading { background: var(--amber-bg); color: var(--amber); }
+  .card.ok .badge-shape{background:var(--green);}
+  .card.err .badge-shape{background:var(--pink);}
+  .card.scanning .badge-shape{background:var(--yellow);}
+  .badge-shape svg{width:16px;height:16px;stroke:#fff;stroke-width:2.6;fill:none;}
+  .badge-shape.spinning svg{animation:spin 1s linear infinite;}
 
-  .chev { color: var(--ink-soft); transition: transform 0.15s ease; flex-shrink: 0; }
-  .report-card.open .chev { transform: rotate(90deg); }
+  .card-id{flex:1;min-width:0;}
+  .card-id .nm{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--navy);}
+  .card-id .meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px;}
 
-  .report-body {
-    display: none;
-    border-top: 1px solid var(--line);
-    padding: 14px 18px 18px;
+  .status-chip{font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:6px 14px;border-radius:999px;white-space:nowrap;}
+  .status-chip.idle{background:var(--bg);color:var(--muted);}
+  .status-chip.ok{background:#EDF9EC;color:#2F7A29;}
+  .status-chip.err{background:#FFE9F0;color:#B5306A;}
+  .status-chip.scanning{background:#FFF9EC;color:#8A6A1E;}
+
+  .chev{color:var(--muted);flex-shrink:0;transition:transform .25s cubic-bezier(.2,.9,.3,1);}
+  .card.open .chev{transform:rotate(90deg);}
+
+  .card-body{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.25,.9,.3,1);}
+  .card.open .card-body{max-height:3000px;}
+  .body-inner{padding:0 26px 24px;}
+  @media(max-width:640px){.body-inner{padding:0 20px 20px;}}
+
+  .tab-group{margin-top:6px;}
+  .tab-group + .tab-group{margin-top:18px;}
+  .tab-label{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+  .tab-label .tg{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);padding:3px 9px;border-radius:6px;background:var(--bg);font-weight:600;}
+  .tab-label .cnt{font-family:var(--mono);font-size:10.5px;color:var(--muted);}
+  .tab-label .cnt b{color:#C2377A;font-weight:700;}
+
+  .row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:10px 14px;border-radius:12px;font-size:13.5px;border:1.5px solid transparent;}
+  .row + .row{margin-top:3px;}
+  .row.pass{color:#4A4670;}
+  .row.fail{background:#FFF3F7;border-color:#FAD3E4;color:var(--navy);}
+  .row .lbl{display:flex;align-items:center;gap:10px;min-width:0;}
+  .row .mark{width:18px;height:18px;flex-shrink:0;border-radius:6px;display:grid;place-items:center;}
+  .row.pass .mark{background:#EAF7E9;}
+  .row.fail .mark{background:#FBD9E7;}
+  .row .mark svg{width:10px;height:10px;stroke-width:3;fill:none;}
+  .row.pass .mark svg{stroke:var(--green);}
+  .row.fail .mark svg{stroke:#D63384;}
+  .row .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  .row .vals{font-family:var(--mono);font-size:11.5px;white-space:nowrap;display:flex;align-items:center;gap:8px;}
+  .ref{color:var(--muted);background:var(--bg);padding:2px 7px;border-radius:5px;}
+  .got{font-weight:700;}
+  .row.pass .got{color:var(--muted);}
+  .row.fail .got{color:#D63384;}
+  .exp{color:var(--muted);}
+  .exp b{color:var(--navy);font-weight:600;}
+
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding-top:14px;border-top:1.5px solid var(--border);}
+  .foot-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);}
+  .sheet-link{font-size:12.5px;font-weight:700;color:var(--navy);text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+  .sheet-link:hover{color:var(--navy-2);}
+
+  .idle-note{font-family:var(--mono);font-size:12px;color:var(--muted);padding:10px 2px 4px;}
+  .err-note{font-size:12.5px;color:#B5306A;background:#FFE9F0;border:1.5px solid #FAD3E4;border-radius:12px;padding:12px 14px;margin-top:12px;font-family:var(--mono);word-break:break-word;}
+
+  /* ================= GATE ================= */
+  .gate-wrap{max-width:900px;margin:0 auto;padding:0 24px;}
+  .gate{background:var(--panel);border-radius:24px;box-shadow:var(--shadow);padding:52px 40px;text-align:center;margin:-24px auto 60px;position:relative;z-index:3;}
+  .gate-icon{width:54px;height:54px;border-radius:16px;margin:0 auto 20px;background:var(--bg);display:grid;place-items:center;}
+  .gate-icon svg{width:24px;height:24px;stroke:var(--navy-3);stroke-width:1.8;fill:none;}
+  .gate h3{font-family:var(--display);font-size:20px;margin:0 0 9px;font-weight:700;letter-spacing:-.01em;color:var(--navy);}
+  .gate p{color:#6B6390;font-size:14px;margin:0 auto 24px;max-width:420px;line-height:1.65;}
+
+  /* ================= FOOTER ================= */
+  .foot-outer{max-width:900px;margin:10px auto 0;padding:0 24px;}
+  .foot-box{background:var(--navy);border-radius:22px;padding:26px 30px;display:flex;gap:16px;align-items:flex-start;}
+  .shield{width:34px;height:34px;border-radius:10px;flex-shrink:0;background:rgba(99,209,234,.14);border:1px solid rgba(99,209,234,.3);display:grid;place-items:center;}
+  .shield svg{width:16px;height:16px;stroke:var(--sky);stroke-width:1.9;fill:none;}
+  .foot-txt{font-size:12.5px;color:#C9C6E4;line-height:1.7;}
+  .foot-txt b{color:#fff;font-weight:700;}
+  .foot-txt code{font-family:var(--mono);font-size:11px;color:var(--yellow);background:rgba(236,193,80,.12);padding:2px 7px;border-radius:5px;}
+  .foot{max-width:900px;margin:22px auto 0;padding:0 24px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--muted);}
+
+  @media(max-width:640px){
+    .row{grid-template-columns:1fr;gap:7px;}
+    .row .vals{justify-content:flex-start;}
+    .card-head{flex-wrap:wrap;}
   }
-  .report-card.open .report-body { display: block; }
-
-  .check-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 7px 0;
-    border-bottom: 1px dashed var(--line);
-    font-size: 13px;
-  }
-  .check-row:last-child { border-bottom: none; }
-  .check-row .label { color: var(--ink); }
-  .check-row .tab-tag { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); margin-right: 6px; }
-  .check-row .values { font-family: var(--mono); font-size: 12px; text-align: right; white-space: nowrap; }
-  .check-row.fail .values { color: var(--red); font-weight: 600; }
-  .check-row.pass .values { color: var(--ink-soft); }
-
-  .empty-note { font-size: 13px; color: var(--ink-soft); padding: 4px 0; }
-
-  .card-footer {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
-  }
-  .card-footer a {
-    font-size: 12.5px; color: var(--accent); text-decoration: none; font-weight: 600;
-  }
-  .card-footer a:hover { text-decoration: underline; }
-
-  .gate {
-    text-align: center; padding: 60px 20px; color: var(--ink-soft); font-size: 14px;
-  }
-
-  footer.note {
-    margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line);
-    font-size: 12px; color: var(--ink-soft); line-height: 1.6;
-  }
-  footer.note strong { color: var(--ink); }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header class="top">
-    <div>
-      <p class="brand-eyebrow">Tepia · Internal QA</p>
-      <h1>Margin Reports Scanner</h1>
-      <p class="sub">Scans the Dashboard and Health tabs across the 5 Margin Reports and flags which files have errors so you can go fix them. Read-only — never modifies the Sheets.</p>
+<!-- ================= HERO ================= -->
+<div class="hero">
+  <div class="glow" style="width:460px;height:460px;background:#8F85DE;right:-100px;top:-140px;"></div>
+  <div class="glow" style="width:380px;height:380px;background:#63D1EA;right:180px;bottom:-200px;"></div>
+  <svg class="accent-shape" style="right:70px;top:60px;" width="110" height="110" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#ECC150" stroke-width="2" opacity=".55"/>
+    <circle cx="60" cy="60" r="9" fill="#ECC150"/>
+  </svg>
+  <svg class="accent-shape" style="right:140px;bottom:50px;" width="74" height="74" viewBox="0 0 84 84" aria-hidden="true">
+    <path d="M80 80 L80 8 L8 80 Z" fill="none" stroke="#F383BE" stroke-width="2" opacity=".45"/>
+  </svg>
+
+  <div class="hero-inner">
+    <div class="hero-top">
+      <span class="logo-pillbox"><img src="data:image/png;base64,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" alt="Tepia"></span>
+      <div id="conn-chip-slot"></div>
     </div>
-    <div class="auth-box">
-      <div id="signin-btn"></div>
-      <div id="account-area" style="display:none;">
-        <div class="account-chip">
-          <img id="account-avatar" src="" alt="">
-          <span id="account-name"></span>
-        </div>
-        <button class="btn" id="run-scan-btn" disabled>Run Scan</button>
-        <div class="last-run" id="last-run"></div>
-      </div>
+    <p class="kicker">Admin Team · Internal QA · Import Integrity</p>
+    <h1>Every import,<br>verified before it <span class="hl">breaks</span> a margin.</h1>
+    <p class="sub">One pass across all five Margin Reports — Dashboard and Health tabs — surfacing exactly which cell broke, and where to go fix it. Read-only, always.</p>
+    <div class="hero-actions">
+      <div id="hero-btn-slot"></div>
+      <div class="last-run" id="last-run"></div>
     </div>
-  </header>
-
-  <div id="gate" class="gate">Sign in with Google to connect the 5 Margin Reports.</div>
-
-  <div id="app" style="display:none;">
-    <div class="summary-bar">
-      <div class="summary-cell">
-        <div class="num" id="sum-total">5</div>
-        <div class="lbl">Reports</div>
-      </div>
-      <div class="summary-cell clean">
-        <div class="num" id="sum-ok">–</div>
-        <div class="lbl">Clean</div>
-      </div>
-      <div class="summary-cell errors">
-        <div class="num" id="sum-err">–</div>
-        <div class="lbl">With errors</div>
-      </div>
-      <div class="summary-cell">
-        <div class="num" id="sum-checks">–</div>
-        <div class="lbl">Total checks</div>
-      </div>
-    </div>
-
-    <div class="reports" id="reports"></div>
   </div>
-
-  <footer class="note">
-    <strong>About access:</strong> this tool uses a read-only OAuth token (scope <code>spreadsheets.readonly</code>) — it has no permission to write, edit, or delete anything in your Sheets, even if there were a bug in the code. The token lives only in this browser tab and is lost when you close it.
-  </footer>
-
 </div>
 
+<!-- ================= STATS ================= -->
+<div class="stat-map" id="stat-map" style="display:none;">
+  <div class="stat-card" style="border-top-color:var(--sky);">
+    <div class="v" id="s-total">5</div>
+    <span class="k">Reports</span>
+  </div>
+  <div class="stat-card ok" style="border-top-color:var(--green);">
+    <div class="v" id="s-ok">—</div>
+    <span class="k">Passing</span>
+  </div>
+  <div class="stat-card err" style="border-top-color:var(--pink);">
+    <div class="v" id="s-err">—</div>
+    <span class="k">Needs attention</span>
+  </div>
+  <div class="stat-card" style="border-top-color:var(--yellow);">
+    <div class="v" id="s-checks">—</div>
+    <span class="k">Checks run</span>
+  </div>
+</div>
+
+<!-- ================= GATE ================= -->
+<div class="gate-wrap">
+  <div class="gate" id="gate">
+    <div class="gate-icon">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h3>Authorize read-only access</h3>
+    <p>Sign in with your Tepia Google account to connect the five Margin Report spreadsheets. The scanner requests read-only scope and cannot modify your data.</p>
+    <div id="gate-btn-slot"></div>
+  </div>
+</div>
+
+<!-- ================= REPORTS ================= -->
+<section class="block" id="reports-section" style="display:none;">
+  <div class="sec-label"><h2>Report Status</h2><div class="rule"></div></div>
+  <div id="reports"></div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<div class="foot-outer">
+  <div class="foot-box">
+    <div class="shield">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div class="foot-txt">
+      <b>Read-only by design.</b> This tool authorizes with the <code>spreadsheets.readonly</code> scope — Google's API rejects any write, edit, or delete regardless of what the code attempts. Only <code>values:batchGet</code> is ever called. The access token lives in this browser tab and is discarded when you close it.
+      <br><br><b>Built and maintained by the Tepia Admin Team.</b>
+    </div>
+  </div>
+</div>
+<p class="foot">Tepia · Admin Team · Margin Reports Scanner</p>
+
 <script>
-/* =========================================================
+/* ═══════════════════════════════════════════════════
    CONFIG
-   ========================================================= */
+   ═══════════════════════════════════════════════════ */
 const CLIENT_ID = "222426300644-h3r1mn3f469dum3i5a5ekjj97jq5dlt4.apps.googleusercontent.com";
 const SCOPES = "https://www.googleapis.com/auth/spreadsheets.readonly";
 
-// type: "zero"  -> cell must equal 0
-// type: "equal" -> cell must equal compareCell (same sheet)
 const REPORTS = [
   {
-    id: "cu_import",
-    name: "CU Import",
-    fileTag: "Margin - CU Import",
-    spreadsheetId: "1s9TXR26pAFyojLGFdrdKB2S-q4F8rE_wpDhr872J5_M",
-    url: "https://docs.google.com/spreadsheets/d/1s9TXR26pAFyojLGFdrdKB2S-q4F8rE_wpDhr872J5_M/edit",
-    checks: [
-      { tab: "Dashboard", cell: "C20", type: "zero", label: "Closed Client Invoice Missing PM Status" },
-      { tab: "Dashboard", cell: "C21", type: "zero", label: "Missing Project Initials on Client Invoices" },
-      { tab: "Dashboard", cell: "C22", type: "zero", label: "Duplicate Project Initials" },
-      { tab: "Dashboard", cell: "C23", type: "zero", label: "Duplicate Estimate #" },
-      { tab: "Dashboard", cell: "C24", type: "zero", label: "Duplicate Invoice #" },
-      { tab: "Dashboard", cell: "C26", type: "zero", label: "PO Duplicate Issues" },
-      { tab: "Health", cell: "D4",  type: "zero", label: "in_CU_proj — Errors" },
-      { tab: "Health", cell: "H4",  type: "zero", label: "in_CU_income — Errors" },
-      { tab: "Health", cell: "L4",  type: "zero", label: "CU_income_norm — Errors" },
-      { tab: "Health", cell: "P4",  type: "zero", label: "in_CU_people — Errors" },
-      { tab: "Health", cell: "T4",  type: "zero", label: "in_CU_po — Errors" },
-      { tab: "Health", cell: "V4",  type: "zero", label: "CU_PO_norm — Errors" },
-      { tab: "Health", cell: "AC4", type: "zero", label: "in_CU_poInv — Errors" },
-      { tab: "Health", cell: "AG4", type: "zero", label: "in_CU_progress — Errors" },
-      { tab: "Health", cell: "AK4", type: "zero", label: "in_CU_POprogress — Errors" },
-      { tab: "Health", cell: "AO4", type: "zero", label: "in_CU_pm_weight — Errors" }
+    id:"cu_import", name:"CU Import", meta:"Margin — CU Import (mk3)",
+    spreadsheetId:"1s9TXR26pAFyojLGFdrdKB2S-q4F8rE_wpDhr872J5_M",
+    url:"https://docs.google.com/spreadsheets/d/1s9TXR26pAFyojLGFdrdKB2S-q4F8rE_wpDhr872J5_M/edit",
+    checks:[
+      {tab:"Dashboard", cell:"C20", type:"zero", label:"Closed Client Invoice Missing PM Status"},
+      {tab:"Dashboard", cell:"C21", type:"zero", label:"Missing Project Initials on Client Invoices"},
+      {tab:"Dashboard", cell:"C22", type:"zero", label:"Duplicate Project Initials"},
+      {tab:"Dashboard", cell:"C23", type:"zero", label:"Duplicate Estimate #"},
+      {tab:"Dashboard", cell:"C24", type:"zero", label:"Duplicate Invoice #"},
+      {tab:"Dashboard", cell:"C26", type:"zero", label:"PO Duplicate Issues"},
+      {tab:"Health", cell:"D4",  type:"zero", label:"in_CU_proj — Errors"},
+      {tab:"Health", cell:"H4",  type:"zero", label:"in_CU_income — Errors"},
+      {tab:"Health", cell:"L4",  type:"zero", label:"CU_income_norm — Errors"},
+      {tab:"Health", cell:"P4",  type:"zero", label:"in_CU_people — Errors"},
+      {tab:"Health", cell:"T4",  type:"zero", label:"in_CU_po — Errors"},
+      {tab:"Health", cell:"V4",  type:"zero", label:"CU_PO_norm — Errors"},
+      {tab:"Health", cell:"AC4", type:"zero", label:"in_CU_poInv — Errors"},
+      {tab:"Health", cell:"AG4", type:"zero", label:"in_CU_progress — Errors"},
+      {tab:"Health", cell:"AK4", type:"zero", label:"in_CU_POprogress — Errors"},
+      {tab:"Health", cell:"AO4", type:"zero", label:"in_CU_pm_weight — Errors"}
     ]
   },
   {
-    id: "qbo_import",
-    name: "QBO Import",
-    fileTag: "Margin - QBO Import",
-    spreadsheetId: "1pQATHdhJ0HKSyP6D41scwPqsryS0TUCTem3xmcAodp0",
-    url: "https://docs.google.com/spreadsheets/d/1pQATHdhJ0HKSyP6D41scwPqsryS0TUCTem3xmcAodp0/edit",
-    checks: [
-      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
-      { tab: "Dashboard", cell: "C17", type: "equal", compareCell: "G17", label: "Transactions 'not assigned' to a Client (count)" },
-      { tab: "Dashboard", cell: "C18", type: "equal", compareCell: "G18", label: "Transactions 'MISSING' a Client Assignment (count)" },
-      { tab: "Health", cell: "D4",  type: "zero", label: "Health block — Errors (D4)" },
-      { tab: "Health", cell: "H4",  type: "zero", label: "Health block — Errors (H4)" },
-      { tab: "Health", cell: "L4",  type: "zero", label: "Health block — Errors (L4)" },
-      { tab: "Health", cell: "AG4", type: "zero", label: "Health block — Errors (AG4)" },
-      { tab: "Health", cell: "AK4", type: "zero", label: "Health block — Errors (AK4)" },
-      { tab: "Health", cell: "AQ4", type: "zero", label: "Health block — Errors (AQ4)" },
-      { tab: "Health", cell: "AS4", type: "zero", label: "Health block — Errors (AS4)" }
+    id:"qbo_import", name:"QBO Import", meta:"Margin — QBO Import",
+    spreadsheetId:"1pQATHdhJ0HKSyP6D41scwPqsryS0TUCTem3xmcAodp0",
+    url:"https://docs.google.com/spreadsheets/d/1pQATHdhJ0HKSyP6D41scwPqsryS0TUCTem3xmcAodp0/edit",
+    checks:[
+      {tab:"Dashboard", cell:"C8",  type:"zero",  label:"Column Errors"},
+      {tab:"Dashboard", cell:"C17", type:"equal", compareCell:"G17", label:"Transactions not assigned to a Client"},
+      {tab:"Dashboard", cell:"C18", type:"equal", compareCell:"G18", label:"Transactions missing a Client assignment"},
+      {tab:"Health", cell:"D4",  type:"zero", label:"Health block — Errors (D4)"},
+      {tab:"Health", cell:"H4",  type:"zero", label:"Health block — Errors (H4)"},
+      {tab:"Health", cell:"L4",  type:"zero", label:"Health block — Errors (L4)"},
+      {tab:"Health", cell:"AG4", type:"zero", label:"Health block — Errors (AG4)"},
+      {tab:"Health", cell:"AK4", type:"zero", label:"Health block — Errors (AK4)"},
+      {tab:"Health", cell:"AO4", type:"zero", label:"Health block — Errors (AO4)"},
+      {tab:"Health", cell:"AS4", type:"zero", label:"Health block — Errors (AS4)"}
     ]
   },
   {
-    id: "wages_management",
-    name: "Wages Management Report",
-    fileTag: "Margin - Wages Management",
-    spreadsheetId: "1bOfGjipJwk_M-92p95Xk54rNa9-W8Mh4xLsC4nK3iSY",
-    url: "https://docs.google.com/spreadsheets/d/1bOfGjipJwk_M-92p95Xk54rNa9-W8Mh4xLsC4nK3iSY/edit",
-    checks: [
-      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
-      { tab: "Dashboard", cell: "C10", type: "zero", label: "Project assignment errors" },
-      { tab: "Dashboard", cell: "C11", type: "zero", label: "Person is missing" },
-      { tab: "Dashboard", cell: "C12", type: "zero", label: "Rate is missing" },
-      { tab: "Dashboard", cell: "C13", type: "zero", label: "Rate is overlapping" },
-      { tab: "Dashboard", cell: "C14", type: "zero", label: "Account Type is missing (wages vs vendor)" },
-      { tab: "Health", cell: "D4",  type: "zero", label: "Health block — Errors (D4)" },
-      { tab: "Health", cell: "F4",  type: "zero", label: "Health block — Errors (F4)" },
-      { tab: "Health", cell: "I4",  type: "zero", label: "Health block — Errors (I4)" },
-      { tab: "Health", cell: "L4",  type: "zero", label: "Health block — Errors (L4)" },
-      { tab: "Health", cell: "P4",  type: "zero", label: "Health block — Errors (P4)" },
-      { tab: "Health", cell: "U4",  type: "zero", label: "Health block — Errors (U4)" },
-      { tab: "Health", cell: "Z4",  type: "zero", label: "Health block — Errors (Z4)" },
-      { tab: "Health", cell: "AD4", type: "zero", label: "Health block — Errors (AD4)" },
-      { tab: "Health", cell: "AN4", type: "zero", label: "Health block — Errors (AN4)" },
-      { tab: "Health", cell: "AR4", type: "zero", label: "Health block — Errors (AR4)" }
+    id:"wages", name:"Wages Management Report", meta:"Margin — Wages Management",
+    spreadsheetId:"1bOfGjipJwk_M-92p95Xk54rNa9-W8Mh4xLsC4nK3iSY",
+    url:"https://docs.google.com/spreadsheets/d/1bOfGjipJwk_M-92p95Xk54rNa9-W8Mh4xLsC4nK3iSY/edit",
+    checks:[
+      {tab:"Dashboard", cell:"C8",  type:"zero", label:"Column Errors"},
+      {tab:"Dashboard", cell:"C10", type:"zero", label:"Project assignment errors"},
+      {tab:"Dashboard", cell:"C11", type:"zero", label:"Person is missing"},
+      {tab:"Dashboard", cell:"C12", type:"zero", label:"Rate is missing"},
+      {tab:"Dashboard", cell:"C13", type:"zero", label:"Rate is overlapping"},
+      {tab:"Dashboard", cell:"C14", type:"zero", label:"Account Type is missing"},
+      {tab:"Health", cell:"D4",  type:"zero", label:"Health block — Errors (D4)"},
+      {tab:"Health", cell:"F4",  type:"zero", label:"Health block — Errors (F4)"},
+      {tab:"Health", cell:"I4",  type:"zero", label:"Health block — Errors (I4)"},
+      {tab:"Health", cell:"L4",  type:"zero", label:"Health block — Errors (L4)"},
+      {tab:"Health", cell:"P4",  type:"zero", label:"Health block — Errors (P4)"},
+      {tab:"Health", cell:"U4",  type:"zero", label:"Health block — Errors (U4)"},
+      {tab:"Health", cell:"Z4",  type:"zero", label:"Health block — Errors (Z4)"},
+      {tab:"Health", cell:"AD4", type:"zero", label:"Health block — Errors (AD4)"},
+      {tab:"Health", cell:"AN4", type:"zero", label:"Health block — Errors (AN4)"},
+      {tab:"Health", cell:"AR4", type:"zero", label:"Health block — Errors (AR4)"}
     ]
   },
   {
-    id: "income_report",
-    name: "Income Report",
-    fileTag: "Margin - Income Report",
-    spreadsheetId: "1k1v4ybg22cGdTmnIJZ7NU9-HSoZMNamztSzb52PxaTY",
-    url: "https://docs.google.com/spreadsheets/d/1k1v4ybg22cGdTmnIJZ7NU9-HSoZMNamztSzb52PxaTY/edit",
-    checks: [
-      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
-      { tab: "Dashboard", cell: "C10", type: "equal", compareCell: "G10", label: "Invoices missing from QBO" },
-      { tab: "Dashboard", cell: "C12", type: "zero", label: "Invoices with diff. Amounts" },
-      { tab: "Dashboard", cell: "C14", type: "zero", label: "Estimates Missing from QBO" },
-      { tab: "Dashboard", cell: "C15", type: "zero", label: "Estimates Missing from CU" },
-      { tab: "Dashboard", cell: "C16", type: "zero", label: "Estimates with diff. Amounts" },
-      { tab: "Dashboard", cell: "C18", type: "equal", compareCell: "G18", label: "Unassigned Clients" },
-      { tab: "Dashboard", cell: "C19", type: "equal", compareCell: "G19", label: "Sum for Unassigned Clients" },
-      { tab: "Dashboard", cell: "C20", type: "equal", compareCell: "G20", label: "Manually Assigned Clients" },
-      { tab: "Health", cell: "K4",  type: "zero", label: "Health block — Errors (K4)" },
-      { tab: "Health", cell: "P4",  type: "zero", label: "Health block — Errors (P4)" },
-      { tab: "Health", cell: "U4",  type: "zero", label: "Health block — Errors (U4)" },
-      { tab: "Health", cell: "AJ4", type: "zero", label: "Health block — Errors (AJ4)" },
-      { tab: "Health", cell: "AQ4", type: "zero", label: "Health block — Errors (AQ4)" },
-      { tab: "Health", cell: "AU4", type: "zero", label: "Health block — Errors (AU4)" },
-      { tab: "Health", cell: "AY4", type: "zero", label: "Health block — Errors (AY4)" }
+    id:"income", name:"Income Report", meta:"Margin — Income Report",
+    spreadsheetId:"1k1v4ybg22cGdTmnIJZ7NU9-HSoZMNamztSzb52PxaTY",
+    url:"https://docs.google.com/spreadsheets/d/1k1v4ybg22cGdTmnIJZ7NU9-HSoZMNamztSzb52PxaTY/edit",
+    checks:[
+      {tab:"Dashboard", cell:"C8",  type:"zero",  label:"Column Errors"},
+      {tab:"Dashboard", cell:"C10", type:"equal", compareCell:"G10", label:"Invoices missing from QBO"},
+      {tab:"Dashboard", cell:"C12", type:"zero",  label:"Invoices with diff. Amounts"},
+      {tab:"Dashboard", cell:"C14", type:"zero",  label:"Estimates Missing from QBO"},
+      {tab:"Dashboard", cell:"C15", type:"zero",  label:"Estimates Missing from CU"},
+      {tab:"Dashboard", cell:"C16", type:"zero",  label:"Estimates with diff. Amounts"},
+      {tab:"Dashboard", cell:"C18", type:"equal", compareCell:"G18", label:"Unassigned Clients"},
+      {tab:"Dashboard", cell:"C19", type:"equal", compareCell:"G19", label:"Sum for Unassigned Clients"},
+      {tab:"Dashboard", cell:"C20", type:"equal", compareCell:"G20", label:"Manually Assigned Clients"},
+      {tab:"Health", cell:"K4",  type:"zero", label:"Health block — Errors (K4)"},
+      {tab:"Health", cell:"P4",  type:"zero", label:"Health block — Errors (P4)"},
+      {tab:"Health", cell:"U4",  type:"zero", label:"Health block — Errors (U4)"},
+      {tab:"Health", cell:"AJ4", type:"zero", label:"Health block — Errors (AJ4)"},
+      {tab:"Health", cell:"AQ4", type:"zero", label:"Health block — Errors (AQ4)"},
+      {tab:"Health", cell:"AU4", type:"zero", label:"Health block — Errors (AU4)"},
+      {tab:"Health", cell:"AY4", type:"zero", label:"Health block — Errors (AY4)"}
     ]
   },
   {
-    id: "cost_report",
-    name: "Cost Report",
-    fileTag: "Margin - Cost Report",
-    spreadsheetId: "1G4Uaim_Q4QE3mdBvPP1SCZrt3C-Y3FWiuygabxBA1Z4",
-    url: "https://docs.google.com/spreadsheets/d/1G4Uaim_Q4QE3mdBvPP1SCZrt3C-Y3FWiuygabxBA1Z4/edit",
-    checks: [
-      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
-      { tab: "Dashboard", cell: "C10", type: "equal", compareCell: "G10", label: "Transactions missing work categories (count)" },
-      { tab: "Dashboard", cell: "C11", type: "equal", compareCell: "G11", label: "Transactions missing work categories (amount)" },
-      { tab: "Dashboard", cell: "C13", type: "equal", compareCell: "G13", label: "Transactions missing Client assignment (count)" },
-      { tab: "Dashboard", cell: "C14", type: "equal", compareCell: "G14", label: "Transactions missing Client assignment (amount)" },
-      { tab: "Dashboard", cell: "C16", type: "equal", compareCell: "G16", label: "POs missing from QBO" },
-      { tab: "Dashboard", cell: "C17", type: "zero", label: "POs missing from CU (count)" },
-      { tab: "Dashboard", cell: "C18", type: "zero", label: "POs missing from CU (amount)" },
-      { tab: "Dashboard", cell: "C19", type: "zero", label: "POs missing a % complete value" },
-      { tab: "Dashboard", cell: "C20", type: "zero", label: "POs where Paid is Mismatched" },
-      { tab: "Dashboard", cell: "C21", type: "zero", label: "POs with mismatched status" },
-      { tab: "Health", cell: "D4",  type: "zero", label: "Health block — Errors (D4)" },
-      { tab: "Health", cell: "AC4", type: "zero", label: "Health block — Errors (AC4)" },
-      { tab: "Health", cell: "AE4", type: "zero", label: "Health block — Errors (AE4)" },
-      { tab: "Health", cell: "AH4", type: "zero", label: "Health block — Errors (AH4)" },
-      { tab: "Health", cell: "AP4", type: "zero", label: "Health block — Errors (AP4)" },
-      { tab: "Health", cell: "AU4", type: "zero", label: "Health block — Errors (AU4)" },
-      { tab: "Health", cell: "BB4", type: "zero", label: "Health block — Errors (BB4)" },
-      { tab: "Health", cell: "BJ4", type: "zero", label: "Health block — Errors (BJ4)" },
-      { tab: "Health", cell: "BN4", type: "zero", label: "Health block — Errors (BN4)" },
-      { tab: "Health", cell: "BR4", type: "zero", label: "Health block — Errors (BR4)" },
-      { tab: "Health", cell: "BV4", type: "zero", label: "Health block — Errors (BV4)" },
-      { tab: "Health", cell: "BZ4", type: "zero", label: "Health block — Errors (BZ4)" },
-      { tab: "Health", cell: "CD4", type: "zero", label: "Health block — Errors (CD4)" },
-      { tab: "Health", cell: "CH4", type: "zero", label: "Health block — Errors (CH4)" },
-      { tab: "Health", cell: "CL4", type: "zero", label: "Health block — Errors (CL4)" },
-      { tab: "Health", cell: "CP4", type: "zero", label: "Health block — Errors (CP4)" }
+    id:"cost", name:"Cost Report", meta:"Margin — Cost Report",
+    spreadsheetId:"1G4Uaim_Q4QE3mdBvPP1SCZrt3C-Y3FWiuygabxBA1Z4",
+    url:"https://docs.google.com/spreadsheets/d/1G4Uaim_Q4QE3mdBvPP1SCZrt3C-Y3FWiuygabxBA1Z4/edit",
+    checks:[
+      {tab:"Dashboard", cell:"C8",  type:"zero",  label:"Column Errors"},
+      {tab:"Dashboard", cell:"C10", type:"equal", compareCell:"G10", label:"Transactions missing work categories (count)"},
+      {tab:"Dashboard", cell:"C11", type:"equal", compareCell:"G11", label:"Transactions missing work categories (amount)"},
+      {tab:"Dashboard", cell:"C13", type:"equal", compareCell:"G13", label:"Transactions missing Client assignment (count)"},
+      {tab:"Dashboard", cell:"C14", type:"equal", compareCell:"G14", label:"Transactions missing Client assignment (amount)"},
+      {tab:"Dashboard", cell:"C16", type:"equal", compareCell:"G16", label:"POs missing from QBO"},
+      {tab:"Dashboard", cell:"C17", type:"zero",  label:"POs missing from CU (count)"},
+      {tab:"Dashboard", cell:"C18", type:"zero",  label:"POs missing from CU (amount)"},
+      {tab:"Dashboard", cell:"C19", type:"zero",  label:"POs missing a % complete value"},
+      {tab:"Dashboard", cell:"C20", type:"zero",  label:"POs where Paid is Mismatched"},
+      {tab:"Dashboard", cell:"C21", type:"zero",  label:"POs with mismatched status"},
+      {tab:"Health", cell:"D4",  type:"zero", label:"Health block — Errors (D4)"},
+      {tab:"Health", cell:"AC4", type:"zero", label:"Health block — Errors (AC4)"},
+      {tab:"Health", cell:"AE4", type:"zero", label:"Health block — Errors (AE4)"},
+      {tab:"Health", cell:"AH4", type:"zero", label:"Health block — Errors (AH4)"},
+      {tab:"Health", cell:"AP4", type:"zero", label:"Health block — Errors (AP4)"},
+      {tab:"Health", cell:"AU4", type:"zero", label:"Health block — Errors (AU4)"},
+      {tab:"Health", cell:"BB4", type:"zero", label:"Health block — Errors (BB4)"},
+      {tab:"Health", cell:"BJ4", type:"zero", label:"Health block — Errors (BJ4)"},
+      {tab:"Health", cell:"BN4", type:"zero", label:"Health block — Errors (BN4)"},
+      {tab:"Health", cell:"BR4", type:"zero", label:"Health block — Errors (BR4)"},
+      {tab:"Health", cell:"BV4", type:"zero", label:"Health block — Errors (BV4)"},
+      {tab:"Health", cell:"BZ4", type:"zero", label:"Health block — Errors (BZ4)"},
+      {tab:"Health", cell:"CD4", type:"zero", label:"Health block — Errors (CD4)"},
+      {tab:"Health", cell:"CH4", type:"zero", label:"Health block — Errors (CH4)"},
+      {tab:"Health", cell:"CL4", type:"zero", label:"Health block — Errors (CL4)"},
+      {tab:"Health", cell:"CP4", type:"zero", label:"Health block — Errors (CP4)"}
     ]
   }
 ];
 
-/* =========================================================
-   STATE
-   ========================================================= */
+const ICON_CHECK = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+const ICON_X     = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+const ICON_SCAN  = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/></svg>';
+const ICON_KEY   = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>';
+const ICON_ARR   = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+
 let accessToken = null;
 let tokenClient = null;
 
-/* =========================================================
+/* ═══════════════════════════════════════════════════
    AUTH
-   ========================================================= */
+   ═══════════════════════════════════════════════════ */
 window.onload = () => {
-  google.accounts.id.initialize({
-    client_id: CLIENT_ID,
-    callback: () => {} // not used; we use the token client flow below
-  });
-
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: CLIENT_ID,
     scope: SCOPES,
     callback: (resp) => {
-      if (resp.error) {
-        console.error("OAuth error", resp);
-        return;
-      }
+      if (resp.error) { console.error("OAuth error", resp); return; }
       accessToken = resp.access_token;
       onSignedIn();
     }
   });
 
-  const btn = document.createElement("button");
-  btn.className = "btn";
-  btn.textContent = "Sign in with Google";
-  btn.onclick = () => tokenClient.requestAccessToken({ prompt: "consent" });
-  document.getElementById("signin-btn").appendChild(btn);
+  const gateBtn = document.createElement("button");
+  gateBtn.className = "pillbtn gold";
+  gateBtn.innerHTML = `${ICON_KEY} Sign in with Google`;
+  gateBtn.onclick = () => tokenClient.requestAccessToken({ prompt: "consent" });
+  document.getElementById("gate-btn-slot").appendChild(gateBtn);
 };
 
-function onSignedIn() {
-  document.getElementById("signin-btn").style.display = "none";
-  document.getElementById("account-area").style.display = "block";
+function onSignedIn(){
   document.getElementById("gate").style.display = "none";
-  document.getElementById("app").style.display = "block";
-  document.getElementById("account-name").textContent = "Connected";
-  document.getElementById("run-scan-btn").disabled = false;
-  document.getElementById("run-scan-btn").onclick = runScan;
-  renderReportShells();
+  document.getElementById("stat-map").style.display = "grid";
+  document.getElementById("reports-section").style.display = "block";
+
+  const chip = document.createElement("div");
+  chip.className = "conn-chip";
+  chip.innerHTML = `<span class="live"></span> Read-only · Connected`;
+  document.getElementById("conn-chip-slot").appendChild(chip);
+
+  const scanBtn = document.createElement("button");
+  scanBtn.className = "pillbtn gold";
+  scanBtn.id = "scan-btn";
+  scanBtn.innerHTML = `${ICON_SCAN} Run Scan`;
+  scanBtn.onclick = runScan;
+  document.getElementById("hero-btn-slot").appendChild(scanBtn);
+
+  renderShells();
 }
 
-/* =========================================================
-   RENDER SHELLS
-   ========================================================= */
-function renderReportShells() {
-  const container = document.getElementById("reports");
-  container.innerHTML = "";
-  REPORTS.forEach(report => {
-    const card = document.createElement("div");
-    card.className = "report-card";
-    card.id = "card-" + report.id;
-    card.innerHTML = `
-      <div class="report-head" onclick="toggleCard('${report.id}')">
-        <div class="status-dot pending" id="dot-${report.id}"></div>
-        <div class="report-title">
-          <div class="name">${report.name}</div>
-          <div class="file-tag">${report.fileTag}</div>
+/* ═══════════════════════════════════════════════════
+   SHELLS
+   ═══════════════════════════════════════════════════ */
+function renderShells(){
+  const c = document.getElementById("reports");
+  c.innerHTML = "";
+  REPORTS.forEach((r) => {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.id = "card-" + r.id;
+    el.innerHTML = `
+      <div class="accent-bar"></div>
+      <div class="card-head" data-id="${r.id}">
+        <div class="badge-shape" id="bg-${r.id}"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div>
+        <div class="card-id">
+          <div class="nm">${r.name}</div>
+          <div class="meta">${r.meta} · ${r.checks.length} checks</div>
         </div>
-        <div class="status-pill pending" id="pill-${report.id}">Not scanned</div>
-        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        <div class="status-chip idle" id="pl-${r.id}">Not scanned</div>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </div>
-      <div class="report-body" id="body-${report.id}">
-        <div class="empty-note">Run the scan to see check details.</div>
-        <div class="card-footer">
-          <a href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets →</a>
+      <div class="card-body" id="bd-${r.id}">
+        <div class="body-inner">
+          <div class="idle-note">Awaiting scan — run the scanner to evaluate this report.</div>
+          <div class="card-foot">
+            <div class="foot-note">${r.checks.filter(x=>x.tab==="Dashboard").length} Dashboard · ${r.checks.filter(x=>x.tab==="Health").length} Health</div>
+            <a class="sheet-link" href="${r.url}" target="_blank" rel="noopener">Open in Google Sheets ${ICON_ARR}</a>
+          </div>
         </div>
-      </div>
-    `;
-    container.appendChild(card);
+      </div>`;
+    c.appendChild(el);
+    el.querySelector(".card-head").addEventListener("click", () => el.classList.toggle("open"));
   });
 }
 
-function toggleCard(id) {
-  document.getElementById("card-" + id).classList.toggle("open");
-}
-
-/* =========================================================
+/* ═══════════════════════════════════════════════════
    SCAN
-   ========================================================= */
-async function runScan() {
-  const runBtn = document.getElementById("run-scan-btn");
-  runBtn.disabled = true;
-  runBtn.textContent = "Scanning…";
+   ═══════════════════════════════════════════════════ */
+async function runScan(){
+  const btn = document.getElementById("scan-btn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spin"></span> Scanning…`;
 
-  let okCount = 0, errCount = 0, totalChecks = 0;
+  let ok=0, err=0, total=0;
 
-  for (const report of REPORTS) {
-    setDotState(report.id, "loading", "Scanning…");
-    try {
-      const result = await scanReport(report);
-      totalChecks += result.checks.length;
-      if (result.failed.length === 0) {
-        okCount++;
-        setDotState(report.id, "ok", "OK");
+  for (const r of REPORTS){
+    setState(r.id, "scanning", "Scanning");
+    try{
+      const res = await scanReport(r);
+      total += res.checks.length;
+      if (res.failed.length === 0){
+        ok++; setState(r.id, "ok", "Passing");
       } else {
-        errCount++;
-        setDotState(report.id, "err", `${result.failed.length} error${result.failed.length > 1 ? "s" : ""}`);
+        err++; setState(r.id, "err", `${res.failed.length} issue${res.failed.length>1?"s":""}`);
       }
-      renderReportBody(report, result);
-    } catch (e) {
-      console.error("Scan failed for", report.id, e);
-      setDotState(report.id, "err", "Connection error");
-      renderReportError(report, e);
-      errCount++;
+      renderBody(r, res);
+    }catch(e){
+      console.error("Scan failed:", r.id, e);
+      err++; setState(r.id, "err", "Read error");
+      renderFail(r, e);
     }
   }
 
-  document.getElementById("sum-ok").textContent = okCount;
-  document.getElementById("sum-err").textContent = errCount;
-  document.getElementById("sum-checks").textContent = totalChecks;
-  document.getElementById("last-run").textContent = "Last scan: " + new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-err").textContent = err;
+  document.getElementById("s-checks").textContent = total;
 
-  runBtn.disabled = false;
-  runBtn.textContent = "Run Scan";
+  document.getElementById("last-run").textContent =
+    "Last scan · " + new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
+
+  btn.disabled = false;
+  btn.innerHTML = `${ICON_SCAN} Run Scan`;
 }
 
-function setDotState(id, state, pillText) {
-  const dot = document.getElementById("dot-" + id);
-  const pill = document.getElementById("pill-" + id);
-  dot.className = "status-dot " + state;
-  pill.className = "status-pill " + state;
-  pill.textContent = pillText;
+function setState(id, state, txt){
+  const card = document.getElementById("card-"+id);
+  card.classList.remove("ok","err","scanning");
+  if (state!=="idle") card.classList.add(state);
+
+  const badge = document.getElementById("bg-"+id);
+  if (state==="scanning"){
+    badge.classList.add("spinning");
+    badge.innerHTML = ICON_SCAN;
+  } else {
+    badge.classList.remove("spinning");
+    badge.innerHTML = state==="ok" ? ICON_CHECK : state==="err" ? ICON_X : '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg>';
+  }
+
+  const p = document.getElementById("pl-"+id);
+  p.className = "status-chip " + state;
+  p.textContent = txt;
 }
 
-async function scanReport(report) {
-  // Collect every unique cell reference we need (primary + comparison cells)
+async function scanReport(report){
   const ranges = new Set();
-  report.checks.forEach(c => {
+  report.checks.forEach(c=>{
     ranges.add(`${c.tab}!${c.cell}`);
-    if (c.type === "equal") ranges.add(`${c.tab}!${c.compareCell}`);
+    if (c.type==="equal") ranges.add(`${c.tab}!${c.compareCell}`);
   });
 
   const params = new URLSearchParams();
-  ranges.forEach(r => params.append("ranges", r));
-  params.append("valueRenderOption", "UNFORMATTED_VALUE");
+  ranges.forEach(r=>params.append("ranges", r));
+  params.append("valueRenderOption","UNFORMATTED_VALUE");
 
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${report.spreadsheetId}/values:batchGet?${params.toString()}`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` }
-  });
-
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`HTTP ${res.status}: ${body}`);
-  }
+  const res = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${report.spreadsheetId}/values:batchGet?${params}`,
+    { headers:{ Authorization:`Bearer ${accessToken}` } }
+  );
+  if (!res.ok) throw new Error(`HTTP ${res.status} — ${(await res.text()).slice(0,180)}`);
 
   const data = await res.json();
-  const valueByRange = {};
-  (data.valueRanges || []).forEach(vr => {
-    const v = vr.values && vr.values[0] && vr.values[0][0];
-    valueByRange[vr.range] = v;
+  const map = {};
+  (data.valueRanges||[]).forEach(vr=>{
+    map[vr.range.replace(/'/g,"")] = vr.values?.[0]?.[0];
   });
+  const get = (tab,cell)=>map[`${tab}!${cell}`];
 
-  // Google echoes ranges back possibly with sheet name quoting differences; build a lookup that's tolerant of that.
-  const getVal = (tab, cell) => {
-    for (const key in valueByRange) {
-      if (key.replace(/'/g, "") === `${tab}!${cell}`) return valueByRange[key];
-    }
-    return undefined;
-  };
+  const checks=[], failed=[];
+  report.checks.forEach(c=>{
+    const cur = get(c.tab, c.cell);
+    let pass, expDisp;
+    const curDisp = (cur===undefined||cur==="") ? "empty" : String(cur);
 
-  const checks = [];
-  const failed = [];
-
-  report.checks.forEach(c => {
-    const current = getVal(c.tab, c.cell);
-    let pass, expectedDisplay, currentDisplay;
-
-    if (c.type === "zero") {
-      const num = Number(current);
-      pass = current !== undefined && !isNaN(num) && num === 0;
-      expectedDisplay = "0";
-      currentDisplay = current === undefined || current === "" ? "(empty)" : String(current);
-    } else if (c.type === "equal") {
-      const compareVal = getVal(c.tab, c.compareCell);
-      const a = normalizeVal(current);
-      const b = normalizeVal(compareVal);
-      pass = a !== undefined && b !== undefined && a === b;
-      expectedDisplay = String(compareVal === undefined || compareVal === "" ? "(empty)" : compareVal);
-      currentDisplay = String(current === undefined || current === "" ? "(empty)" : current);
+    if (c.type==="zero"){
+      const n = Number(cur);
+      pass = cur!==undefined && !isNaN(n) && n===0;
+      expDisp = "0";
+    } else {
+      const cmp = get(c.tab, c.compareCell);
+      const a = norm(cur), b = norm(cmp);
+      pass = a!==undefined && b!==undefined && a===b;
+      expDisp = (cmp===undefined||cmp==="") ? "empty" : String(cmp);
     }
 
-    const checkResult = {
-      tab: c.tab,
-      cell: c.cell,
-      label: c.label,
-      pass,
-      currentDisplay,
-      expectedDisplay,
-      compareCell: c.compareCell || null
-    };
-    checks.push(checkResult);
-    if (!pass) failed.push(checkResult);
+    const o = { ...c, pass, curDisp, expDisp };
+    checks.push(o);
+    if (!pass) failed.push(o);
   });
 
   return { checks, failed };
 }
 
-function normalizeVal(v) {
-  if (v === undefined || v === "") return undefined;
+function norm(v){
+  if (v===undefined || v==="") return undefined;
   const n = Number(v);
-  if (!isNaN(n)) return Math.round(n * 100) / 100; // tolerate float rounding
-  return String(v).trim();
+  return isNaN(n) ? String(v).trim() : Math.round(n*100)/100;
 }
 
-/* =========================================================
+/* ═══════════════════════════════════════════════════
    RENDER RESULTS
-   ========================================================= */
-function renderReportBody(report, result) {
-  const body = document.getElementById("body-" + report.id);
-  const card = document.getElementById("card-" + report.id);
+   ═══════════════════════════════════════════════════ */
+function renderBody(report, res){
+  const card = document.getElementById("card-"+report.id);
+  const inner = card.querySelector(".body-inner");
 
-  let rowsHtml = result.checks.map(c => {
-    const compareRef = c.compareCell ? ` = ${c.tab}!${c.compareCell}` : " = 0";
+  const groups = ["Dashboard","Health"].map(tab=>{
+    const rows = res.checks.filter(c=>c.tab===tab);
+    if (!rows.length) return "";
+    const bad = rows.filter(r=>!r.pass).length;
     return `
-      <div class="check-row ${c.pass ? "pass" : "fail"}">
-        <div class="label"><span class="tab-tag">${c.tab}</span>${c.label}</div>
-        <div class="values">${c.tab}!${c.cell}: ${c.currentDisplay}${compareRef !== " = 0" ? ` · expected ${c.expectedDisplay}` : (c.pass ? "" : ` · expected 0`)}</div>
-      </div>
-    `;
+      <div class="tab-group">
+        <div class="tab-label">
+          <span class="tg">${tab}</span>
+          <span class="cnt">${bad ? `<b>${bad} failing</b> of ${rows.length}` : `all ${rows.length} passing`}</span>
+        </div>
+        ${rows.map(r=>`
+          <div class="row ${r.pass?"pass":"fail"}">
+            <div class="lbl">
+              <span class="mark">${r.pass?ICON_CHECK:ICON_X}</span>
+              <span class="txt">${r.label}</span>
+            </div>
+            <div class="vals">
+              <span class="ref">${r.cell}</span>
+              <span class="got">${r.curDisp}</span>
+              <span class="exp">→ <b>${r.compareCell ? `${r.compareCell} (${r.expDisp})` : "0"}</b></span>
+            </div>
+          </div>`).join("")}
+      </div>`;
   }).join("");
 
-  body.innerHTML = `
-    ${rowsHtml}
-    <div class="card-footer">
-      <a href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets →</a>
-    </div>
-  `;
+  inner.innerHTML = `
+    ${groups}
+    <div class="card-foot">
+      <div class="foot-note">${res.failed.length ? `${res.failed.length} of ${res.checks.length} checks failing` : `${res.checks.length} checks · all clear`}</div>
+      <a class="sheet-link" href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets ${ICON_ARR}</a>
+    </div>`;
 
-  // Auto-expand cards that have errors so they're immediately visible
-  if (result.failed.length > 0) card.classList.add("open");
+  if (res.failed.length) card.classList.add("open");
+  else card.classList.remove("open");
 }
 
-function renderReportError(report, error) {
-  const body = document.getElementById("body-" + report.id);
-  body.innerHTML = `
-    <div class="empty-note" style="color:var(--red);">Could not read this file: ${error.message}</div>
-    <div class="card-footer">
-      <a href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets →</a>
-    </div>
-  `;
-  document.getElementById("card-" + report.id).classList.add("open");
+function renderFail(report, err){
+  const card = document.getElementById("card-"+report.id);
+  card.querySelector(".body-inner").innerHTML = `
+    <div class="err-note">${err.message}</div>
+    <div class="card-foot">
+      <div class="foot-note">Could not read this spreadsheet</div>
+      <a class="sheet-link" href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets ${ICON_ARR}</a>
+    </div>`;
+  card.classList.add("open");
 }
 </script>
 </body>
