@@ -432,7 +432,7 @@ window.onload = () => {
   const gateBtn = document.createElement("button");
   gateBtn.className = "pillbtn gold";
   gateBtn.innerHTML = `${ICON_KEY} Sign in with Google`;
-  gateBtn.onclick = () => tokenClient.requestAccessToken({ prompt: "consent" });
+  gateBtn.onclick = () => tokenClient.requestAccessToken({ prompt: "" });
   document.getElementById("gate-btn-slot").appendChild(gateBtn);
 };
 
