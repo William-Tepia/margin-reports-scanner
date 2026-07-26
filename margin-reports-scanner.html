@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Margin Reports Scanner — Tepia</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --ink: #16241f;
+    --ink-soft: #4a5a53;
+    --paper: #f6f4ee;
+    --paper-raised: #ffffff;
+    --line: #dcd9cc;
+    --green: #1e7a4c;
+    --green-bg: #e7f4ec;
+    --red: #b3402a;
+    --red-bg: #fbeae5;
+    --amber: #9a6b16;
+    --amber-bg: #faf1de;
+    --accent: #2b5d52;
+    --mono: "IBM Plex Mono", "SF Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  header.top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .brand-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-soft); font-size: 14px; margin: 0; max-width: 520px; }
+
+  .auth-box { text-align: right; min-width: 220px; }
+  #signin-btn { display: inline-block; }
+  .account-chip {
+    display: flex; align-items: center; gap: 10px; justify-content: flex-end;
+    font-size: 13px; color: var(--ink-soft); margin-bottom: 10px;
+  }
+  .account-chip img { width: 26px; height: 26px; border-radius: 50%; }
+  .btn {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 7px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:hover:not(:disabled) { opacity: 0.92; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .last-run { font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; font-family: var(--mono); }
+
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .summary-cell {
+    background: var(--paper-raised);
+    padding: 16px 18px;
+  }
+  .summary-cell .num { font-size: 26px; font-weight: 700; line-height: 1; }
+  .summary-cell .lbl { font-size: 11.5px; color: var(--ink-soft); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .summary-cell.errors .num { color: var(--red); }
+  .summary-cell.clean .num { color: var(--green); }
+
+  .reports { display: flex; flex-direction: column; gap: 12px; }
+
+  .report-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .report-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+  }
+  .status-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #cfcabb; flex-shrink: 0;
+  }
+  .status-dot.ok { background: var(--green); }
+  .status-dot.err { background: var(--red); }
+  .status-dot.pending { background: #cfcabb; }
+  .status-dot.loading { background: var(--amber); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .report-title { flex: 1; min-width: 0; }
+  .report-title .name { font-weight: 600; font-size: 15px; }
+  .report-title .file-tag { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-pill.ok { background: var(--green-bg); color: var(--green); }
+  .status-pill.err { background: var(--red-bg); color: var(--red); }
+  .status-pill.pending { background: #efede4; color: var(--ink-soft); }
+  .status-pill.loading { background: var(--amber-bg); color: var(--amber); }
+
+  .chev { color: var(--ink-soft); transition: transform 0.15s ease; flex-shrink: 0; }
+  .report-card.open .chev { transform: rotate(90deg); }
+
+  .report-body {
+    display: none;
+    border-top: 1px solid var(--line);
+    padding: 14px 18px 18px;
+  }
+  .report-card.open .report-body { display: block; }
+
+  .check-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13px;
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-row .label { color: var(--ink); }
+  .check-row .tab-tag { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); margin-right: 6px; }
+  .check-row .values { font-family: var(--mono); font-size: 12px; text-align: right; white-space: nowrap; }
+  .check-row.fail .values { color: var(--red); font-weight: 600; }
+  .check-row.pass .values { color: var(--ink-soft); }
+
+  .empty-note { font-size: 13px; color: var(--ink-soft); padding: 4px 0; }
+
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .card-footer a {
+    font-size: 12.5px; color: var(--accent); text-decoration: none; font-weight: 600;
+  }
+  .card-footer a:hover { text-decoration: underline; }
+
+  .gate {
+    text-align: center; padding: 60px 20px; color: var(--ink-soft); font-size: 14px;
+  }
+
+  footer.note {
+    margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--ink-soft); line-height: 1.6;
+  }
+  footer.note strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="brand-eyebrow">Tepia · Internal QA</p>
+      <h1>Margin Reports Scanner</h1>
+      <p class="sub">Scans the Dashboard and Health tabs across the 5 Margin Reports and flags which files have errors so you can go fix them. Read-only — never modifies the Sheets.</p>
+    </div>
+    <div class="auth-box">
+      <div id="signin-btn"></div>
+      <div id="account-area" style="display:none;">
+        <div class="account-chip">
+          <img id="account-avatar" src="" alt="">
+          <span id="account-name"></span>
+        </div>
+        <button class="btn" id="run-scan-btn" disabled>Run Scan</button>
+        <div class="last-run" id="last-run"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="gate" class="gate">Sign in with Google to connect the 5 Margin Reports.</div>
+
+  <div id="app" style="display:none;">
+    <div class="summary-bar">
+      <div class="summary-cell">
+        <div class="num" id="sum-total">5</div>
+        <div class="lbl">Reports</div>
+      </div>
+      <div class="summary-cell clean">
+        <div class="num" id="sum-ok">–</div>
+        <div class="lbl">Clean</div>
+      </div>
+      <div class="summary-cell errors">
+        <div class="num" id="sum-err">–</div>
+        <div class="lbl">With errors</div>
+      </div>
+      <div class="summary-cell">
+        <div class="num" id="sum-checks">–</div>
+        <div class="lbl">Total checks</div>
+      </div>
+    </div>
+
+    <div class="reports" id="reports"></div>
+  </div>
+
+  <footer class="note">
+    <strong>About access:</strong> this tool uses a read-only OAuth token (scope <code>spreadsheets.readonly</code>) — it has no permission to write, edit, or delete anything in your Sheets, even if there were a bug in the code. The token lives only in this browser tab and is lost when you close it.
+  </footer>
+
+</div>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const CLIENT_ID = "222426300644-h3r1mn3f469dum3i5a5ekjj97jq5dlt4.apps.googleusercontent.com";
+const SCOPES = "https://www.googleapis.com/auth/spreadsheets.readonly";
+
+// type: "zero"  -> cell must equal 0
+// type: "equal" -> cell must equal compareCell (same sheet)
+const REPORTS = [
+  {
+    id: "cu_import",
+    name: "CU Import",
+    fileTag: "Margin - CU Import",
+    spreadsheetId: "1s9TXR26pAFyojLGFdrdKB2S-q4F8rE_wpDhr872J5_M",
+    url: "https://docs.google.com/spreadsheets/d/1s9TXR26pAFyojLGFdrdKB2S-q4F8rE_wpDhr872J5_M/edit",
+    checks: [
+      { tab: "Dashboard", cell: "C20", type: "zero", label: "Closed Client Invoice Missing PM Status" },
+      { tab: "Dashboard", cell: "C21", type: "zero", label: "Missing Project Initials on Client Invoices" },
+      { tab: "Dashboard", cell: "C22", type: "zero", label: "Duplicate Project Initials" },
+      { tab: "Dashboard", cell: "C23", type: "zero", label: "Duplicate Estimate #" },
+      { tab: "Dashboard", cell: "C24", type: "zero", label: "Duplicate Invoice #" },
+      { tab: "Dashboard", cell: "C26", type: "zero", label: "PO Duplicate Issues" },
+      { tab: "Health", cell: "D4",  type: "zero", label: "in_CU_proj — Errors" },
+      { tab: "Health", cell: "H4",  type: "zero", label: "in_CU_income — Errors" },
+      { tab: "Health", cell: "L4",  type: "zero", label: "CU_income_norm — Errors" },
+      { tab: "Health", cell: "P4",  type: "zero", label: "in_CU_people — Errors" },
+      { tab: "Health", cell: "T4",  type: "zero", label: "in_CU_po — Errors" },
+      { tab: "Health", cell: "V4",  type: "zero", label: "CU_PO_norm — Errors" },
+      { tab: "Health", cell: "AC4", type: "zero", label: "in_CU_poInv — Errors" },
+      { tab: "Health", cell: "AG4", type: "zero", label: "in_CU_progress — Errors" },
+      { tab: "Health", cell: "AK4", type: "zero", label: "in_CU_POprogress — Errors" },
+      { tab: "Health", cell: "AO4", type: "zero", label: "in_CU_pm_weight — Errors" }
+    ]
+  },
+  {
+    id: "qbo_import",
+    name: "QBO Import",
+    fileTag: "Margin - QBO Import",
+    spreadsheetId: "1pQATHdhJ0HKSyP6D41scwPqsryS0TUCTem3xmcAodp0",
+    url: "https://docs.google.com/spreadsheets/d/1pQATHdhJ0HKSyP6D41scwPqsryS0TUCTem3xmcAodp0/edit",
+    checks: [
+      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
+      { tab: "Dashboard", cell: "C17", type: "equal", compareCell: "G17", label: "Transactions 'not assigned' to a Client (count)" },
+      { tab: "Dashboard", cell: "C18", type: "equal", compareCell: "G18", label: "Transactions 'MISSING' a Client Assignment (count)" },
+      { tab: "Health", cell: "D4",  type: "zero", label: "Health block — Errors (D4)" },
+      { tab: "Health", cell: "H4",  type: "zero", label: "Health block — Errors (H4)" },
+      { tab: "Health", cell: "L4",  type: "zero", label: "Health block — Errors (L4)" },
+      { tab: "Health", cell: "AG4", type: "zero", label: "Health block — Errors (AG4)" },
+      { tab: "Health", cell: "AK4", type: "zero", label: "Health block — Errors (AK4)" },
+      { tab: "Health", cell: "AQ4", type: "zero", label: "Health block — Errors (AQ4)" },
+      { tab: "Health", cell: "AS4", type: "zero", label: "Health block — Errors (AS4)" }
+    ]
+  },
+  {
+    id: "wages_management",
+    name: "Wages Management Report",
+    fileTag: "Margin - Wages Management",
+    spreadsheetId: "1bOfGjipJwk_M-92p95Xk54rNa9-W8Mh4xLsC4nK3iSY",
+    url: "https://docs.google.com/spreadsheets/d/1bOfGjipJwk_M-92p95Xk54rNa9-W8Mh4xLsC4nK3iSY/edit",
+    checks: [
+      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
+      { tab: "Dashboard", cell: "C10", type: "zero", label: "Project assignment errors" },
+      { tab: "Dashboard", cell: "C11", type: "zero", label: "Person is missing" },
+      { tab: "Dashboard", cell: "C12", type: "zero", label: "Rate is missing" },
+      { tab: "Dashboard", cell: "C13", type: "zero", label: "Rate is overlapping" },
+      { tab: "Dashboard", cell: "C14", type: "zero", label: "Account Type is missing (wages vs vendor)" },
+      { tab: "Health", cell: "D4",  type: "zero", label: "Health block — Errors (D4)" },
+      { tab: "Health", cell: "F4",  type: "zero", label: "Health block — Errors (F4)" },
+      { tab: "Health", cell: "I4",  type: "zero", label: "Health block — Errors (I4)" },
+      { tab: "Health", cell: "L4",  type: "zero", label: "Health block — Errors (L4)" },
+      { tab: "Health", cell: "P4",  type: "zero", label: "Health block — Errors (P4)" },
+      { tab: "Health", cell: "U4",  type: "zero", label: "Health block — Errors (U4)" },
+      { tab: "Health", cell: "Z4",  type: "zero", label: "Health block — Errors (Z4)" },
+      { tab: "Health", cell: "AD4", type: "zero", label: "Health block — Errors (AD4)" },
+      { tab: "Health", cell: "AN4", type: "zero", label: "Health block — Errors (AN4)" },
+      { tab: "Health", cell: "AR4", type: "zero", label: "Health block — Errors (AR4)" }
+    ]
+  },
+  {
+    id: "income_report",
+    name: "Income Report",
+    fileTag: "Margin - Income Report",
+    spreadsheetId: "1k1v4ybg22cGdTmnIJZ7NU9-HSoZMNamztSzb52PxaTY",
+    url: "https://docs.google.com/spreadsheets/d/1k1v4ybg22cGdTmnIJZ7NU9-HSoZMNamztSzb52PxaTY/edit",
+    checks: [
+      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
+      { tab: "Dashboard", cell: "C10", type: "equal", compareCell: "G10", label: "Invoices missing from QBO" },
+      { tab: "Dashboard", cell: "C12", type: "zero", label: "Invoices with diff. Amounts" },
+      { tab: "Dashboard", cell: "C14", type: "zero", label: "Estimates Missing from QBO" },
+      { tab: "Dashboard", cell: "C15", type: "zero", label: "Estimates Missing from CU" },
+      { tab: "Dashboard", cell: "C16", type: "zero", label: "Estimates with diff. Amounts" },
+      { tab: "Dashboard", cell: "C18", type: "equal", compareCell: "G18", label: "Unassigned Clients" },
+      { tab: "Dashboard", cell: "C19", type: "equal", compareCell: "G19", label: "Sum for Unassigned Clients" },
+      { tab: "Dashboard", cell: "C20", type: "equal", compareCell: "G20", label: "Manually Assigned Clients" },
+      { tab: "Health", cell: "K4",  type: "zero", label: "Health block — Errors (K4)" },
+      { tab: "Health", cell: "P4",  type: "zero", label: "Health block — Errors (P4)" },
+      { tab: "Health", cell: "U4",  type: "zero", label: "Health block — Errors (U4)" },
+      { tab: "Health", cell: "AJ4", type: "zero", label: "Health block — Errors (AJ4)" },
+      { tab: "Health", cell: "AQ4", type: "zero", label: "Health block — Errors (AQ4)" },
+      { tab: "Health", cell: "AU4", type: "zero", label: "Health block — Errors (AU4)" },
+      { tab: "Health", cell: "AY4", type: "zero", label: "Health block — Errors (AY4)" }
+    ]
+  },
+  {
+    id: "cost_report",
+    name: "Cost Report",
+    fileTag: "Margin - Cost Report",
+    spreadsheetId: "1G4Uaim_Q4QE3mdBvPP1SCZrt3C-Y3FWiuygabxBA1Z4",
+    url: "https://docs.google.com/spreadsheets/d/1G4Uaim_Q4QE3mdBvPP1SCZrt3C-Y3FWiuygabxBA1Z4/edit",
+    checks: [
+      { tab: "Dashboard", cell: "C8",  type: "zero", label: "Column Errors" },
+      { tab: "Dashboard", cell: "C10", type: "equal", compareCell: "G10", label: "Transactions missing work categories (count)" },
+      { tab: "Dashboard", cell: "C11", type: "equal", compareCell: "G11", label: "Transactions missing work categories (amount)" },
+      { tab: "Dashboard", cell: "C13", type: "equal", compareCell: "G13", label: "Transactions missing Client assignment (count)" },
+      { tab: "Dashboard", cell: "C14", type: "equal", compareCell: "G14", label: "Transactions missing Client assignment (amount)" },
+      { tab: "Dashboard", cell: "C16", type: "equal", compareCell: "G16", label: "POs missing from QBO" },
+      { tab: "Dashboard", cell: "C17", type: "zero", label: "POs missing from CU (count)" },
+      { tab: "Dashboard", cell: "C18", type: "zero", label: "POs missing from CU (amount)" },
+      { tab: "Dashboard", cell: "C19", type: "zero", label: "POs missing a % complete value" },
+      { tab: "Dashboard", cell: "C20", type: "zero", label: "POs where Paid is Mismatched" },
+      { tab: "Dashboard", cell: "C21", type: "zero", label: "POs with mismatched status" },
+      { tab: "Health", cell: "D4",  type: "zero", label: "Health block — Errors (D4)" },
+      { tab: "Health", cell: "AC4", type: "zero", label: "Health block — Errors (AC4)" },
+      { tab: "Health", cell: "AE4", type: "zero", label: "Health block — Errors (AE4)" },
+      { tab: "Health", cell: "AH4", type: "zero", label: "Health block — Errors (AH4)" },
+      { tab: "Health", cell: "AP4", type: "zero", label: "Health block — Errors (AP4)" },
+      { tab: "Health", cell: "AU4", type: "zero", label: "Health block — Errors (AU4)" },
+      { tab: "Health", cell: "BB4", type: "zero", label: "Health block — Errors (BB4)" },
+      { tab: "Health", cell: "BJ4", type: "zero", label: "Health block — Errors (BJ4)" },
+      { tab: "Health", cell: "BN4", type: "zero", label: "Health block — Errors (BN4)" },
+      { tab: "Health", cell: "BR4", type: "zero", label: "Health block — Errors (BR4)" },
+      { tab: "Health", cell: "BV4", type: "zero", label: "Health block — Errors (BV4)" },
+      { tab: "Health", cell: "BZ4", type: "zero", label: "Health block — Errors (BZ4)" },
+      { tab: "Health", cell: "CD4", type: "zero", label: "Health block — Errors (CD4)" },
+      { tab: "Health", cell: "CH4", type: "zero", label: "Health block — Errors (CH4)" },
+      { tab: "Health", cell: "CL4", type: "zero", label: "Health block — Errors (CL4)" },
+      { tab: "Health", cell: "CP4", type: "zero", label: "Health block — Errors (CP4)" }
+    ]
+  }
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let accessToken = null;
+let tokenClient = null;
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+window.onload = () => {
+  google.accounts.id.initialize({
+    client_id: CLIENT_ID,
+    callback: () => {} // not used; we use the token client flow below
+  });
+
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: (resp) => {
+      if (resp.error) {
+        console.error("OAuth error", resp);
+        return;
+      }
+      accessToken = resp.access_token;
+      onSignedIn();
+    }
+  });
+
+  const btn = document.createElement("button");
+  btn.className = "btn";
+  btn.textContent = "Sign in with Google";
+  btn.onclick = () => tokenClient.requestAccessToken({ prompt: "consent" });
+  document.getElementById("signin-btn").appendChild(btn);
+};
+
+function onSignedIn() {
+  document.getElementById("signin-btn").style.display = "none";
+  document.getElementById("account-area").style.display = "block";
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("account-name").textContent = "Connected";
+  document.getElementById("run-scan-btn").disabled = false;
+  document.getElementById("run-scan-btn").onclick = runScan;
+  renderReportShells();
+}
+
+/* =========================================================
+   RENDER SHELLS
+   ========================================================= */
+function renderReportShells() {
+  const container = document.getElementById("reports");
+  container.innerHTML = "";
+  REPORTS.forEach(report => {
+    const card = document.createElement("div");
+    card.className = "report-card";
+    card.id = "card-" + report.id;
+    card.innerHTML = `
+      <div class="report-head" onclick="toggleCard('${report.id}')">
+        <div class="status-dot pending" id="dot-${report.id}"></div>
+        <div class="report-title">
+          <div class="name">${report.name}</div>
+          <div class="file-tag">${report.fileTag}</div>
+        </div>
+        <div class="status-pill pending" id="pill-${report.id}">Not scanned</div>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="report-body" id="body-${report.id}">
+        <div class="empty-note">Run the scan to see check details.</div>
+        <div class="card-footer">
+          <a href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets →</a>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggleCard(id) {
+  document.getElementById("card-" + id).classList.toggle("open");
+}
+
+/* =========================================================
+   SCAN
+   ========================================================= */
+async function runScan() {
+  const runBtn = document.getElementById("run-scan-btn");
+  runBtn.disabled = true;
+  runBtn.textContent = "Scanning…";
+
+  let okCount = 0, errCount = 0, totalChecks = 0;
+
+  for (const report of REPORTS) {
+    setDotState(report.id, "loading", "Scanning…");
+    try {
+      const result = await scanReport(report);
+      totalChecks += result.checks.length;
+      if (result.failed.length === 0) {
+        okCount++;
+        setDotState(report.id, "ok", "OK");
+      } else {
+        errCount++;
+        setDotState(report.id, "err", `${result.failed.length} error${result.failed.length > 1 ? "s" : ""}`);
+      }
+      renderReportBody(report, result);
+    } catch (e) {
+      console.error("Scan failed for", report.id, e);
+      setDotState(report.id, "err", "Connection error");
+      renderReportError(report, e);
+      errCount++;
+    }
+  }
+
+  document.getElementById("sum-ok").textContent = okCount;
+  document.getElementById("sum-err").textContent = errCount;
+  document.getElementById("sum-checks").textContent = totalChecks;
+  document.getElementById("last-run").textContent = "Last scan: " + new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+  runBtn.disabled = false;
+  runBtn.textContent = "Run Scan";
+}
+
+function setDotState(id, state, pillText) {
+  const dot = document.getElementById("dot-" + id);
+  const pill = document.getElementById("pill-" + id);
+  dot.className = "status-dot " + state;
+  pill.className = "status-pill " + state;
+  pill.textContent = pillText;
+}
+
+async function scanReport(report) {
+  // Collect every unique cell reference we need (primary + comparison cells)
+  const ranges = new Set();
+  report.checks.forEach(c => {
+    ranges.add(`${c.tab}!${c.cell}`);
+    if (c.type === "equal") ranges.add(`${c.tab}!${c.compareCell}`);
+  });
+
+  const params = new URLSearchParams();
+  ranges.forEach(r => params.append("ranges", r));
+  params.append("valueRenderOption", "UNFORMATTED_VALUE");
+
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${report.spreadsheetId}/values:batchGet?${params.toString()}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`HTTP ${res.status}: ${body}`);
+  }
+
+  const data = await res.json();
+  const valueByRange = {};
+  (data.valueRanges || []).forEach(vr => {
+    const v = vr.values && vr.values[0] && vr.values[0][0];
+    valueByRange[vr.range] = v;
+  });
+
+  // Google echoes ranges back possibly with sheet name quoting differences; build a lookup that's tolerant of that.
+  const getVal = (tab, cell) => {
+    for (const key in valueByRange) {
+      if (key.replace(/'/g, "") === `${tab}!${cell}`) return valueByRange[key];
+    }
+    return undefined;
+  };
+
+  const checks = [];
+  const failed = [];
+
+  report.checks.forEach(c => {
+    const current = getVal(c.tab, c.cell);
+    let pass, expectedDisplay, currentDisplay;
+
+    if (c.type === "zero") {
+      const num = Number(current);
+      pass = current !== undefined && !isNaN(num) && num === 0;
+      expectedDisplay = "0";
+      currentDisplay = current === undefined || current === "" ? "(empty)" : String(current);
+    } else if (c.type === "equal") {
+      const compareVal = getVal(c.tab, c.compareCell);
+      const a = normalizeVal(current);
+      const b = normalizeVal(compareVal);
+      pass = a !== undefined && b !== undefined && a === b;
+      expectedDisplay = String(compareVal === undefined || compareVal === "" ? "(empty)" : compareVal);
+      currentDisplay = String(current === undefined || current === "" ? "(empty)" : current);
+    }
+
+    const checkResult = {
+      tab: c.tab,
+      cell: c.cell,
+      label: c.label,
+      pass,
+      currentDisplay,
+      expectedDisplay,
+      compareCell: c.compareCell || null
+    };
+    checks.push(checkResult);
+    if (!pass) failed.push(checkResult);
+  });
+
+  return { checks, failed };
+}
+
+function normalizeVal(v) {
+  if (v === undefined || v === "") return undefined;
+  const n = Number(v);
+  if (!isNaN(n)) return Math.round(n * 100) / 100; // tolerate float rounding
+  return String(v).trim();
+}
+
+/* =========================================================
+   RENDER RESULTS
+   ========================================================= */
+function renderReportBody(report, result) {
+  const body = document.getElementById("body-" + report.id);
+  const card = document.getElementById("card-" + report.id);
+
+  let rowsHtml = result.checks.map(c => {
+    const compareRef = c.compareCell ? ` = ${c.tab}!${c.compareCell}` : " = 0";
+    return `
+      <div class="check-row ${c.pass ? "pass" : "fail"}">
+        <div class="label"><span class="tab-tag">${c.tab}</span>${c.label}</div>
+        <div class="values">${c.tab}!${c.cell}: ${c.currentDisplay}${compareRef !== " = 0" ? ` · expected ${c.expectedDisplay}` : (c.pass ? "" : ` · expected 0`)}</div>
+      </div>
+    `;
+  }).join("");
+
+  body.innerHTML = `
+    ${rowsHtml}
+    <div class="card-footer">
+      <a href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets →</a>
+    </div>
+  `;
+
+  // Auto-expand cards that have errors so they're immediately visible
+  if (result.failed.length > 0) card.classList.add("open");
+}
+
+function renderReportError(report, error) {
+  const body = document.getElementById("body-" + report.id);
+  body.innerHTML = `
+    <div class="empty-note" style="color:var(--red);">Could not read this file: ${error.message}</div>
+    <div class="card-footer">
+      <a href="${report.url}" target="_blank" rel="noopener">Open in Google Sheets →</a>
+    </div>
+  `;
+  document.getElementById("card-" + report.id).classList.add("open");
+}
+</script>
+</body>
+</html>
